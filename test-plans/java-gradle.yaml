@@ -80,7 +80,7 @@ steps:
       inView: "Gradle Projects"
 
   - id: "verify-gradle-model-toolchain"
-    action: "executeVSCodeCommand gradle.showLogs"
+    action: "executeVSCodeCommand workbench.action.closePanel"
     verifyOutputChannel:
       channel: "Gradle for Java"
       contains: "GRADLE_MODEL:8.5:21:21"
