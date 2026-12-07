@@ -20,6 +20,7 @@ setup:
     java.help.firstView: "none"
     java.jdt.ls.lombokSupport.enabled: true
     java.debug.settings.forceBuildBeforeLaunch: true
+    java.debug.logLevel: "verbose"
   workspaceSettings:
     java.configuration.runtimes:
       - name: "JavaSE-25"
@@ -57,7 +58,7 @@ steps:
     skipLlmVerify: true
 
   - id: "run-ide-compiled-lombok"
-    action: "executeVSCodeCommand workbench.action.debug.run"
+    action: "executeVSCodeCommand java.debug.runJavaFile"
     verify: "IDE-compiled Lombok constructors and inherited builders run successfully on JDK 25."
     verifyTerminal:
       contains: "LOMBOK_JAVA25_PASSED"

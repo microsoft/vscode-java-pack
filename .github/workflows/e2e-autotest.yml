@@ -441,7 +441,8 @@ jobs:
           $planFile = "test-plans/${{ matrix.plan }}.yaml"
           $content = Get-Content $planFile -Raw
           $content = $content -replace '(?m)^(\s*)extension:\s*"?redhat\.java"?\s*$', '$1extension: "vscjava.vscode-java-pack"'
-          $content = $content -replace '(?m)^(\s*)extensions:\s*\r?\n\1\s*-\s*"vscjava\.vscode-java-pack"\s*\r?\n', ''
+          $content = $content -replace '(?m)^(\s*)-\s*"?vscjava\.vscode-java-pack"?\s*\r?\n', ''
+          $content = $content -replace '(?m)^(\s*)extensions:\s*\r?\n(?!\1\s+-)', ''
           Set-Content $planFile $content
           Write-Host "Patched $planFile to install vscode-java through vscode-java-pack before applying VSIX overrides."
 
@@ -517,11 +518,11 @@ jobs:
             $autotestArgs += "--pre-release"
           }
 
-          # macOS's default temp path makes the isolated profile's VS Code IPC
-          # socket exceed 103 characters. Keep the profile unique but its root short.
-          if ($env:RUNNER_OS -eq "macOS" -and "${{ matrix.plan }}" -in @("localization-en", "localization-zh-cn")) {
+          # macOS's default temp path (/var/folders/.../T) makes VS Code IPC and
+          # Gradle Build Server Unix domain sockets exceed 103 characters.
+          if ($env:RUNNER_OS -eq "macOS") {
             if (-not $env:RUNNER_TEMP -or -not (Test-Path -LiteralPath $env:RUNNER_TEMP -PathType Container)) {
-              throw "The localization run requires an existing RUNNER_TEMP directory."
+              throw "macOS AutoTest runs require an existing RUNNER_TEMP directory."
             }
             $env:TMPDIR = $env:RUNNER_TEMP
           }

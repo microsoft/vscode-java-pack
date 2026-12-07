@@ -113,16 +113,16 @@ test("CI resolves latest once for all jobs, discovers locale plans and propagate
     assert.doesNotMatch(run, /localization.*(skip|exit 0)/i);
 });
 
-test("macOS locale CI uses a short job-owned temp root without losing isolation", () => {
+test("macOS CI uses a short job-owned temp root without losing isolation", () => {
     const workflow = fs.readFileSync(path.join(root, ".github", "workflows", "e2e-autotest.yml"), "utf8").replace(/\r\n/g, "\n");
     const run = workflow.split("      - name: Run ${{ matrix.plan }}")[1].split("      - name: Collect case logs")[0];
-    const condition = 'if ($env:RUNNER_OS -eq "macOS" -and "${{ matrix.plan }}" -in @("localization-en", "localization-zh-cn"))';
+    const condition = 'if ($env:RUNNER_OS -eq "macOS")';
     const start = run.indexOf(condition);
     const end = run.indexOf('Write-Host "Running:', start);
     assert.ok(start >= 0 && end > start);
     const setup = run.slice(start, end);
     assert.match(setup, /Test-Path -LiteralPath \$env:RUNNER_TEMP -PathType Container/);
-    assert.match(setup, /throw "The localization run requires an existing RUNNER_TEMP directory\."/);
+    assert.match(setup, /throw "macOS AutoTest runs require an existing RUNNER_TEMP directory\."/);
     assert.match(setup, /\$env:TMPDIR = \$env:RUNNER_TEMP/);
     assert.ok(end < run.indexOf("& autotest @autotestArgs"));
 
