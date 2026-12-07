@@ -1,0 +1,57 @@
+name: "JShell (.jsh) - Content Assist"
+description: |
+  Verify content assist in JShell (.jsh) files (redhat-developer/vscode-java#4572).
+  Open a standalone .jsh file, wait for Java Language Server readiness,
+  insert a variable member-access expression, and verify completion items.
+
+setup:
+  extension: "redhat.java"
+  extensions:
+    - "vscjava.vscode-java-pack"
+  vscodeVersion: "stable"
+  workspace: "../test-fixtures/jsh-completion"
+  timeout: 120
+  settings:
+    java.help.showReleaseNotes: false
+    java.help.firstView: "none"
+
+steps:
+  - id: "open-jsh-file"
+    action: "open file script.jsh"
+    verifyEditorTab:
+      title: "script.jsh"
+      active: true
+    timeout: 30
+    skipLlmVerify: true
+
+  - id: "ls-ready"
+    action: "waitForLanguageServer"
+    timeout: 180
+    skipLlmVerify: true
+
+  - id: "insert-completion-probe"
+    action: "insertLineInFile script.jsh 3 String probe = greeting.;"
+    verifyFile:
+      path: "~/script.jsh"
+      contains: "String probe = greeting.;"
+    skipLlmVerify: true
+
+  - id: "goto-probe-line"
+    action: "goToLine 3"
+    verifyEditorTab:
+      title: "script.jsh"
+      active: true
+
+  - id: "move-to-probe-end"
+    action: "executeVSCodeCommand cursorEnd"
+
+  - id: "move-before-semicolon"
+    action: "pressKey ArrowLeft"
+
+  - id: "verify-jsh-completion"
+    action: "triggerCompletion"
+    verifyCompletion:
+      contains: ["concat", "intern"]
+    retries: 1
+    timeout: 30
+    skipLlmVerify: true
