@@ -402,7 +402,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.2.8",
     "react-redux": "^9.3.0",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "vscode-extension-telemetry-wrapper": "^0.15.3",
     "vscode-tas-client": "^0.3.1"
   },
